@@ -1,0 +1,84 @@
+# Peek7M per macOS: firma ad-hoc dell'app e prova di avvio su un Mac di GitHub.
+#
+# Parte da sola quando si pubblica una release che contiene Peek7M-macOS.zip (creato da «node build.mjs --desktop»):
+# scarica lo zip, firma l'intero bundle con codesign (firma ad-hoc, senza certificato Apple), prova che il programma
+# si avvii su Apple Silicon e su Intel (Rosetta), poi sostituisce lo zip nella release con quello firmato.
+# Si può avviare anche a mano: Actions › «Peek7M per macOS» › Run workflow, indicando il tag della release.
+#
+# La firma ad-hoc non sostituisce la notarizzazione Apple (account Apple Developer): al primo avvio macOS chiede
+# conferma (Impostazioni di Sistema › Privacy e sicurezza › «Apri comunque»), ma non segnala l'app come danneggiata.
+name: Peek7M per macOS
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag della release da aggiornare (es. v2.3.0)"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  firma:
+    runs-on: macos-14
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      - name: Scarica Peek7M-macOS.zip dalla release
+        run: |
+          gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p Peek7M-macOS.zip -D in
+          ditto -x -k in/Peek7M-macOS.zip work
+          ls -la work/Peek7M.app/Contents/MacOS
+
+      - name: Firma ad-hoc dell'intero bundle
+        run: |
+          codesign --force --deep --sign - --timestamp=none work/Peek7M.app
+          codesign --verify --deep --strict --verbose=2 work/Peek7M.app
+          codesign -dv work/Peek7M.app 2>&1 | grep -E "Identifier|Format|Signature"
+
+      - name: Prova del server locale (Apple Silicon e Intel)
+        run: |
+          set -e
+          BIN="$PWD/work/Peek7M.app/Contents/MacOS/Peek7M"
+          lipo -info "$BIN"
+          for A in arm64 x86_64; do
+            if [ "$A" = x86_64 ] && ! arch -x86_64 /usr/bin/true 2>/dev/null; then
+              echo "Rosetta non disponibile: prova Intel saltata"; continue
+            fi
+            arch -$A "$BIN" --serve > serve-$A.json 2> serve-$A.err &
+            PID=$!
+            for i in $(seq 1 50); do [ -s serve-$A.json ] && break; sleep 0.2; done
+            BASE=$(python3 -c "import json; print(json.load(open('serve-$A.json'))['base'])")
+            curl -fsS -H 'X-Peek7M: 1' "$BASE/api/start" | tee start-$A.json; echo
+            grep -q '"version":"' start-$A.json
+            curl -fsS "$BASE/app/viewer.html" | grep -q "<html"
+            kill $PID
+            echo "OK $A"
+          done
+
+      - name: Prova dell'app (AppKit, Dock, file aperti dal Finder)
+        run: |
+          set -e
+          printf '<?xml version="1.0"?>\n<prova/>\n' > "$PWD/prova.xml"
+          open -n -a "$PWD/work/Peek7M.app" --env PEEK7M_DEBUG=1 --env PEEK7M_BROWSER=predefinito \
+               --stderr "$PWD/app.log" "$PWD/prova.xml"
+          sleep 10
+          cat app.log || true
+          pgrep -f "Peek7M.app/Contents/MacOS/Peek7M" > /dev/null || { echo "Peek7M non è in esecuzione"; exit 1; }
+          grep -q "openURLs: 1" app.log
+          grep -q "applicationDidFinishLaunching" app.log
+          grep -q "finestra: http://127.0.0.1:.*?doc=" app.log
+          ! grep -q "AppKit non disponibile" app.log
+          pkill -f "Peek7M.app/Contents/MacOS/Peek7M" || true
+          echo "OK app"
+
+      - name: Zip firmato nella release
+        run: |
+          rm -f Peek7M-macOS.zip
+          ditto -c -k --sequesterRsrc --keepParent work/Peek7M.app Peek7M-macOS.zip
+          gh release upload "$TAG" Peek7M-macOS.zip --clobber -R "$GITHUB_REPOSITORY"
+          echo "Peek7M-macOS.zip firmato e pubblicato nella release $TAG"
