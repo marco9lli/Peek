@@ -41,7 +41,7 @@ Disinstallazione: trascina Peek7M.app dalla cartella Applicazioni al Cestino.
 ## Estensione per Google Chrome
 
 L'estensione aggiunge il pulsante **Anteprima** accanto agli allegati in **Outlook sul web** e in **Gmail**, per i file `.p7m`, `.xml` e `.xbrl`, e per i `.pdf` se attivi «Anteprima PDF». Dal popup dell'estensione:
-- scegli su quali siti funziona (Outlook, Gmail);
+- scegli su quali siti funziona. Gmail si attiva con l'interruttore «Gmail»: la prima volta Chrome chiede il permesso per mail.google.com;
 - attivi l'anteprima dei PDF;
 - con **Installa versione desktop** scarichi la versione per il tuo sistema operativo.
 
@@ -53,6 +53,10 @@ L'estensione aggiunge il pulsante **Anteprima** accanto agli allegati in **Outlo
   - arancione se il certificatore non risponde (firma accettata con nota) o se il certificato oggi è scaduto.
 - **Controlli della firma**: integrità del documento, certificato del firmatario, certificatore qualificato secondo l'elenco pubblico AgID e stato di revoca (OCSP o CRL).
 - **Estrai PDF / XML / XBRL**: salva il documento senza la busta di firma. **Salva P7M** conserva il file originale con le firme.
+- **Bilanci e fatture anche in PDF**: «Salva una copia» chiede **Come la vuoi salvare?**
+  - **Stesso Formato XBRL / XML**: il file originale, con estensione `.xbrl` o `.xml`;
+  - **Salva in formato PDF**: il bilancio impaginato in A4 come quelli depositati al registro delle imprese (frontespizio, prospetti, nota integrativa, «Pag. n di N»), oppure la fattura così come la vedi;
+  - la stampa del bilancio usa le stesse pagine.
 - **Fatture elettroniche FatturaPA** con due fogli di stile inclusi, **Ministeriale** e **AssoSoftware**, da cambiare con un clic.
 - **Bilanci XBRL** come prospetti leggibili, con le etichette della tassonomia italiana dei principi contabili (PCI 2018-11-04) e i due esercizi a confronto:
   - informazioni generali;
