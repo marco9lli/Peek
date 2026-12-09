@@ -68,13 +68,18 @@ L'estensione aggiunge il pulsante **Anteprima** accanto agli allegati in **Outlo
 ## Privacy
 
 - I documenti vengono elaborati **solo sul computer, in memoria**, e non vengono mai inviati a server esterni.
-- Nessuna raccolta di dati, nessun cookie, nessuna statistica d'uso.
+- Nessuna raccolta di dati, nessun cookie, nessuna statistica d'uso inviata. L'estensione conta solo quanti documenti hai aperto, per la finestra «Offrimi un caffè»: il numero resta sul computer e si cancella con «Non mostrare più».
 - Le verifiche online della firma (elenco AgID dei certificatori e servizio di revoca del certificatore) partono solo con il tuo consenso, chiesto una volta sola. Al certificatore viene inviato solo il numero di serie del certificato, mai il documento.
 - L'informativa completa si apre dal pulsante **Privacy Policy** dell'estensione e dei programmi.
 
 ## Offrimi un caffè
 
-Peek7M è gratuito. Se ti è utile, puoi fare una donazione volontaria con il pulsante **Offrimi un caffè**, oppure su [paypal.me/marco9lli](https://paypal.me/marco9lli). Nessuna funzione dipende da una donazione.
+Peek7M è gratuito e sviluppato nel tempo libero da una sola persona: nessuna pubblicità, zero tracciamento e file elaborati solo in locale. Se ti è utile, puoi sostenerlo:
+- con il pulsante **Offrimi un caffè**, che apre PayPal con l'importo che scegli, oppure su [paypal.me/marco9lli](https://paypal.me/marco9lli);
+- con [**GitHub Sponsors**](https://github.com/sponsors/marco9lli);
+- lasciando una [recensione sul Chrome Web Store](https://chromewebstore.google.com/detail/kiiimgheamgdklmaaclhobpldpfgleod/reviews).
+
+Nell'estensione la stessa finestra compare da sola quando arrivi a 20, 100, 500 e 1000 documenti aperti, e poi ogni 500, e ti mostra quanto tempo hai risparmiato. Dai 1000 documenti puoi scegliere **Non mostrare più**. Nessuna funzione dipende da una donazione.
 
 ## Contatti
 
